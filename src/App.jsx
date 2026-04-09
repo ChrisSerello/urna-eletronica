@@ -34,20 +34,29 @@ const CHART_COLORS = { "Impacto Jovem": "#3A7D44", "Jovens em Ação": "#5B8A3C"
 function playVoteSound() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const beep = (freq, start, dur) => {
+    const t = ctx.currentTime;
+    // "Pilili" da urna do TSE: bips rápidos alternando tom
+    const totalDur = 1.8;
+    const bipDur = 0.06;
+    const gap = 0.06;
+    const freqs = [1000, 800];
+    let time = 0;
+    let i = 0;
+    while (time < totalDur) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.type = "square";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.15, ctx.currentTime + start);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + start + dur);
-      osc.start(ctx.currentTime + start);
-      osc.stop(ctx.currentTime + start + dur);
-    };
-    beep(600, 0, 0.08);
-    beep(900, 0.12, 0.15);
+      osc.frequency.value = freqs[i % 2];
+      gain.gain.setValueAtTime(0.08, t + time);
+      gain.gain.setValueAtTime(0.08, t + time + bipDur - 0.01);
+      gain.gain.linearRampToValueAtTime(0, t + time + bipDur);
+      osc.start(t + time);
+      osc.stop(t + time + bipDur);
+      time += bipDur + gap;
+      i++;
+    }
   } catch {}
 }
 
